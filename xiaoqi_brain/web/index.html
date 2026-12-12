@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大肥鱼的记忆</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap">
+<style>
+:root{
+  --foam:#F1F7F9;      /* 浪沫：底色 */
+  --shoal:#DCEEF3;     /* 浅滩：分区底色 */
+  --shoal-2:#C6E2EB;
+  --abyss:#0F2C4C;     /* 深海：正文 */
+  --tide:#5A7189;      /* 退潮：次要文字 */
+  --whale:#3B57E8;     /* 鲸蓝：主操作 */
+  --blush:#E8566A;     /* 腮红：更正 / 删除 */
+  --blush-soft:#FFE3E7;
+  --kelp:#1E8070;      /* 海带：健康 */
+  --c-sem:#7C6CF2;--c-kw:#3B57E8;--c-graph:#23907F;--c-imp:#E6952E;--c-rec:#F06C80;
+  --display:"ZCOOL KuaiLe","YouYuan","幼圆","Microsoft YaHei UI",sans-serif;
+  --body:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--foam)}
+body{font:15px/1.7 var(--body);color:var(--abyss);background:var(--foam);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--whale);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+
+/* 顶部 */
+header{padding:44px 0 18px}
+header .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap}
+h1{font:400 60px/1 var(--display);letter-spacing:.02em}
+h1 small{display:block;font:15px/1.6 var(--body);color:var(--tide);margin-top:14px;letter-spacing:0}
+.tally{font-size:14px;color:var(--tide);text-align:right;line-height:1.6}
+.tally .big{display:block;font:400 21px/1 var(--display);color:var(--abyss);margin-bottom:8px}
+.tally .big b{font:800 54px/1 var(--body);color:var(--whale);margin-right:6px;vertical-align:-6px;letter-spacing:-.02em}
+.num{font-family:var(--body);font-weight:700;font-variant-numeric:tabular-nums}
+.try{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.try button{border:0;background:#fff;border-radius:999px;padding:6px 16px;cursor:pointer;font-size:14px;color:var(--abyss)}
+.try button:hover{background:var(--whale);color:#fff}
+.gauge-note{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--tide);margin:-6px 0 6px}
+.gauge-note .depth{height:22px}
+
+/* 提问区：页面里唯一的装饰——一道浪 */
+.sea{background:var(--shoal);position:relative;margin-top:22px;padding:34px 0 46px}
+.sea::before{content:"";position:absolute;left:0;right:0;top:-22px;height:23px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 23' preserveAspectRatio='none'%3E%3Cpath d='M0 23 C20 23 20 6 40 6 S60 23 80 23 100 6 120 6 V23Z' fill='%23DCEEF3'/%3E%3C/svg%3E") repeat-x;background-size:120px 23px}
+.sea h2{font:400 24px/1.3 var(--display);margin-bottom:14px}
+.ask{display:flex;gap:10px;flex-wrap:wrap}
+.ask select{flex:0 0 auto;padding:0 14px;height:52px;border:2px solid var(--shoal-2);border-radius:16px;background:#fff}
+.ask input{flex:1 1 320px;height:52px;padding:0 20px;border:2px solid var(--shoal-2);border-radius:16px;background:#fff;font-size:17px}
+.ask input:focus{border-color:var(--whale);outline:none}
+.btn{height:44px;padding:0 20px;border:0;border-radius:14px;background:var(--whale);color:#fff;cursor:pointer;font-weight:600}
+.ask .btn{height:52px;padding:0 26px;font-size:16px}
+.btn:hover{background:#2C47D6}
+.btn.quiet{background:transparent;color:var(--whale);border:2px solid var(--shoal-2)}
+.btn.quiet:hover{background:#fff}
+.btn.danger{background:transparent;color:var(--blush);border:2px solid var(--blush-soft)}
+.btn.danger:hover{background:var(--blush-soft)}
+.btn:disabled{opacity:.5;cursor:default}
+.hint{color:var(--tide);font-size:14px;margin-top:10px}
+
+.answers{margin-top:26px}
+.answers h3{font:400 21px/1.4 var(--display);margin:4px 0 10px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--tide);margin-bottom:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bubble{display:grid;grid-template-columns:14px 1fr 170px;gap:16px;align-items:center;background:#fff;
+  border-radius:20px;padding:14px 18px;margin-bottom:10px}
+.bubble.faded{background:transparent;border:2px dashed var(--shoal-2);color:var(--tide)}
+.bubble .meta{font-size:13px;color:var(--tide);margin-top:2px}
+.bars{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--shoal)}
+.bars span{display:block;height:100%}
+.score{font:700 18px/1 var(--body);font-variant-numeric:tabular-nums;text-align:right;margin-top:8px}
+.rise{animation:rise .5s cubic-bezier(.2,.8,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* 深度计：一条细水柱，点越靠上越清楚 */
+.depth{position:relative;width:8px;height:42px;border-radius:4px;
+  background:linear-gradient(#BFE3EE,#2B5D8F 70%,#0F2C4C)}
+.depth::after{content:"";position:absolute;left:50%;top:var(--d);width:12px;height:12px;margin:-6px 0 0 -6px;
+  border-radius:50%;background:#fff;border:2px solid var(--whale)}
+
+/* 标签页 */
+nav.tabs{display:flex;gap:6px;margin:34px 0 0;border-bottom:2px solid var(--shoal)}
+nav.tabs button{border:0;background:none;padding:10px 18px 12px;font:400 21px/1 var(--display);color:var(--tide);
+  cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
+nav.tabs button[aria-selected="true"]{color:var(--abyss);border-color:var(--whale)}
+section.pane{padding:24px 0 80px}
+section.pane[hidden]{display:none}
+
+/* 记忆列表 */
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:2px solid var(--shoal-2);background:transparent;border-radius:999px;padding:3px 14px;cursor:pointer;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--abyss);border-color:var(--abyss);color:#fff}
+.filters select,.filters input{height:38px;border:2px solid var(--shoal-2);border-radius:12px;background:#fff;padding:0 12px}
+.filters input{flex:1 1 200px}
+.count{color:var(--tide);font-size:14px;margin-left:auto}
+
+.mem{display:grid;grid-template-columns:14px 1fr auto;gap:18px;padding:16px 4px;border-bottom:1px solid var(--shoal)}
+.mem:last-child{border-bottom:0}
+.mem .text{font-size:16px;cursor:text}
+.mem .text:hover{color:var(--whale)}
+.mem.pinned .text::before{content:"📌";font-size:13px;margin-right:6px}
+.mem .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--tide);margin-top:4px}
+.kind{font-weight:600;color:var(--abyss)}
+.kind.fact{color:var(--whale)}.kind.episode{color:var(--kelp)}.kind.reflection,.kind.lesson{color:var(--c-sem)}
+.acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.dots{display:flex;gap:3px}
+.dots button{width:12px;height:12px;border-radius:50%;border:2px solid var(--whale);background:transparent;cursor:pointer;padding:0}
+.dots button.on{background:var(--whale)}
+.mini{border:0;background:none;color:var(--tide);cursor:pointer;font-size:14px;padding:4px 6px;border-radius:8px}
+.mini:hover{background:var(--shoal);color:var(--abyss)}
+.mini.del:hover{background:var(--blush-soft);color:var(--blush)}
+.edit textarea{width:100%;min-height:76px;border:2px solid var(--whale);border-radius:12px;padding:10px 12px;resize:vertical;font-size:16px}
+.edit .row{display:flex;gap:8px;margin-top:8px}
+.more{display:block;margin:20px auto 0}
+.empty{padding:40px 0;color:var(--tide);font-size:16px}
+.empty b{display:block;font:400 24px/1.4 var(--display);color:var(--abyss);margin-bottom:4px}
+
+/* 人物 */
+.people{display:grid;grid-template-columns:240px 1fr;gap:34px}
+.plist{list-style:none;max-height:640px;overflow:auto;padding-right:8px}
+.plist button{display:flex;justify-content:space-between;width:100%;border:0;background:none;padding:8px 12px;border-radius:12px;cursor:pointer;text-align:left}
+.plist button:hover{background:var(--shoal)}
+.plist button[aria-current="true"]{background:var(--abyss);color:#fff}
+.plist small{color:inherit;opacity:.6}
+.plist .sep{font-size:13px;color:var(--tide);padding:14px 12px 4px}
+.ego{background:var(--shoal);border-radius:28px;padding:10px;margin-bottom:22px}
+.ego svg{width:100%;height:auto;display:block}
+.ego text{font-family:var(--body);fill:var(--abyss)}
+.ego .who{font-family:var(--display);font-size:22px}
+.ego .rel{font-size:12px;fill:var(--tide);paint-order:stroke;stroke:var(--shoal);stroke-width:4px}
+.ego .nb{cursor:pointer}
+.ego .nb rect{fill:#fff}
+.ego .nb.person rect{stroke:var(--whale);stroke-width:2}
+.ego .nb:hover rect,.ego .nb:focus rect{fill:var(--whale)}
+.ego .nb:hover text,.ego .nb:focus text{fill:#fff}
+.ego .nb:focus{outline:none}
+.pname{font:400 36px/1.2 var(--display);margin-bottom:4px}
+
+/* 时间线 */
+.day{display:grid;grid-template-columns:120px 1fr;gap:24px;padding:18px 0;border-top:2px solid var(--shoal)}
+.day h4{font:400 21px/1.3 var(--display)}
+.day h4 small{display:block;font:13px/1.6 var(--body);color:var(--tide)}
+.tl{list-style:none}
+.tl li{padding:6px 0 6px 18px;position:relative}
+.tl li::before{content:"";position:absolute;left:0;top:15px;width:8px;height:8px;border-radius:50%;background:var(--kelp)}
+.tl li.fact::before{background:var(--whale)}
+.tl time{color:var(--tide);font-size:13px;margin-right:10px}
+
+/* 体检 */
+.checks{display:grid;gap:28px}
+.check h3{font:400 24px/1.3 var(--display);margin-bottom:6px}
+.check p{color:var(--tide);margin-bottom:12px}
+.ok{color:var(--kelp)}
+.pair{background:#fff;border-radius:20px;padding:14px 18px;margin-bottom:10px}
+.pair .one{display:flex;gap:12px;align-items:baseline;padding:6px 0}
+.pair .one + .one{border-top:1px dashed var(--shoal-2)}
+.pair .one span{flex:1}
+.pair .why{font-size:13px;color:var(--blush);margin-bottom:4px}
+table.stats{border-collapse:collapse;font-size:14px}
+table.stats td,table.stats th{padding:6px 18px 6px 0;text-align:left;font-weight:400}
+table.stats th{color:var(--tide)}
+.waiting{display:flex;gap:28px;flex-wrap:wrap}
+.waiting div{min-width:150px}
+.waiting b{display:block;font:800 36px/1.1 var(--body);font-variant-numeric:tabular-nums}
+.waiting span{color:var(--tide);font-size:14px}
+
+/* 开关 */
+.sw{display:grid;grid-template-columns:1fr auto;gap:4px 24px;align-items:center;padding:14px 0;border-bottom:1px dashed var(--shoal-2)}
+.sw b{font-weight:600}.sw small{grid-column:1;color:var(--tide);font-size:14px}
+.sw input[type=checkbox]{grid-row:1/3;grid-column:2;appearance:none;width:52px;height:30px;border-radius:999px;background:var(--shoal-2);
+  position:relative;cursor:pointer;transition:background .15s}
+.sw input[type=checkbox]::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.sw input[type=checkbox]:checked{background:var(--whale)}
+.sw input[type=checkbox]:checked::after{left:26px}
+.sw input:focus-visible{outline:3px solid var(--blush);outline-offset:2px}
+.sw.off{opacity:.45}
+.sw input[type=number]{grid-row:1/3;grid-column:2;width:84px;padding:6px 10px;border:2px solid var(--shoal-2);border-radius:12px;font:inherit}
+.profile{background:#fff;border-left:5px solid var(--whale);border-radius:0 18px 18px 0;padding:12px 18px;margin:0 0 16px;font-size:16px}
+.merge{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 18px;font-size:14px;color:var(--tide)}
+.merge input{padding:6px 10px;border:2px solid var(--shoal-2);border-radius:12px;font:inherit;width:120px}
+.evalnums{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:12px}
+.evalnums b{display:block;font:800 36px/1.1 var(--body);font-variant-numeric:tabular-nums}
+.evalnums span{color:var(--tide);font-size:14px}
+details summary{cursor:pointer;color:var(--whale);margin-bottom:10px}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--abyss);color:#fff;
+  padding:10px 22px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+
+@media (max-width:760px){
+  h1{font-size:42px}.tally{text-align:left}
+  .bubble{grid-template-columns:14px 1fr}.bubble .scorebox{grid-column:2}
+  .mem{grid-template-columns:14px 1fr}.mem .acts{grid-column:2;justify-content:flex-start}
+  .people{grid-template-columns:1fr}.plist{max-height:220px}
+  .day{grid-template-columns:1fr;gap:6px}
+}
+@media (prefers-reduced-motion:reduce){.rise{animation:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>大肥鱼的记忆<small>她从聊天里自己整理出来的事。记错了可以在这里改。</small></h1>
+    <p class="tally" id="tally">正在数她记得多少事…</p>
+  </div>
+</header>
+
+<div class="sea">
+  <div class="wrap">
+    <h2>问问她还记不记得</h2>
+    <form class="ask" id="ask">
+      <select id="askWhere" aria-label="在哪里问"></select>
+      <input id="askText" autocomplete="off" placeholder="问一句，比如：小火是谁" aria-label="想问的话">
+      <button class="btn" type="submit">让她想想</button>
+    </form>
+    <p class="hint">在群里问和在私聊里问，她想起来的不一样：私聊里的事不会带到群里。</p>
+    <div class="try" id="try"></div>
+    <div class="answers" id="answers" aria-live="polite"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="mem" aria-selected="true">记忆</button>
+    <button role="tab" data-tab="people" aria-selected="false">人物</button>
+    <button role="tab" data-tab="time" aria-selected="false">时间线</button>
+    <button role="tab" data-tab="health" aria-selected="false">体检</button>
+    <button role="tab" data-tab="set" aria-selected="false">开关</button>
+  </nav>
+
+  <section class="pane" id="pane-mem">
+    <div class="filters">
+      <div class="chips" id="kindChips"></div>
+      <select id="fSource" aria-label="来自哪里"></select>
+      <select id="fStatus" aria-label="状态">
+        <option value="active">在用的</option>
+        <option value="archived">已归档</option>
+        <option value="superseded">被更正的</option>
+      </select>
+      <input id="fQuery" placeholder="按内容搜" aria-label="按内容搜">
+      <span class="count" id="memCount"></span>
+    </div>
+    <p class="gauge-note"><span class="depth" style="--d:15%"></span>左边的水柱：圆点越靠上，她记得越清楚；不常想起的会慢慢沉下去，钉住的不会。</p>
+    <div id="memList"></div>
+    <button class="btn quiet more" id="memMore" hidden>再看 30 条</button>
+  </section>
+
+  <section class="pane" id="pane-people" hidden>
+    <div class="people">
+      <ul class="plist" id="plist"></ul>
+      <div id="pdetail"></div>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-time" hidden><div id="timeline"></div></section>
+
+  <section class="pane" id="pane-health" hidden><div class="checks" id="health"></div></section>
+
+  <section class="pane" id="pane-set" hidden>
+    <p class="hint">改完马上生效，机器人不用重启。想稳一点就先只开“整理聊天”看几天，再开“私聊里想起”，最后开“群里想起”。</p>
+    <div id="switches"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const KIND = {episode:"经历", fact:"事实", reflection:"日记", lesson:"道理", skill:"做法"};
+let CH = [["语义","--c-sem",.45],["关键词","--c-kw",.25],["图谱","--c-graph",.08],["重要性","--c-imp",.12],["新鲜度","--c-rec",.10]];
+const WKEY = {"语义":"semantic","关键词":"keyword","图谱":"graph","重要性":"importance","新鲜度":"recency"};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const day = ts => { const d = new Date(ts*1000); return `${d.getMonth()+1}月${d.getDate()}日`; };
+const clock = ts => { const d = new Date(ts*1000); return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+const clarity = s => s >= .6 ? "记得很清楚" : s >= .4 ? "还记得" : s >= .22 ? "有点模糊" : "快忘了";
+const depthStyle = s => `--d:${Math.round((1 - Math.min(1, s / .8)) * 100)}%`;
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {headers: {"Content-Type": "application/json"}, ...opts,
+    body: opts.body ? JSON.stringify(opts.body) : undefined});
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `请求失败（${res.status}）`);
+  return data;
+}
+let toastTimer;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2200); }
+
+/* ---------- 顶部数字与来源 ---------- */
+let OV = null;
+async function loadOverview() {
+  OV = await api("/api/overview");
+  const k = OV.kinds;
+  if (OV.weights) CH = CH.map(([n, c]) => [n, c, OV.weights[WKEY[n]]]);
+  const last = OV.last_memory ? `最近一条是 ${day(OV.last_memory)} ${clock(OV.last_memory)} 记下的。` : "";
+  $("#tally").innerHTML = `<span class="big">记得 <b>${OV.total}</b> 件事</span>${k.episode||0} 段经历，${k.fact||0} 条事实${k.reflection ? `，${k.reflection} 篇日记` : ""}${k.lesson ? `，${k.lesson} 条道理` : ""}${k.skill ? `，${k.skill} 个做法` : ""}，认识 ${OV.people} 个人<br>${last}`;
+  const opts = OV.sources.map(s => `<option value="${esc(s.source)}">${esc(s.name)}</option>`).join("");
+  $("#askWhere").innerHTML = opts;
+  $("#fSource").innerHTML = `<option value="">所有聊天</option>` + opts;
+}
+
+/* ---------- 提问 ---------- */
+$("#ask").addEventListener("submit", async e => {
+  e.preventDefault();
+  const query = $("#askText").value.trim();
+  if (!query) { $("#askText").focus(); return; }
+  const box = $("#answers");
+  box.innerHTML = `<p class="hint">她在想…</p>`;
+  try {
+    const r = await api("/api/recall", {method: "POST", body: {query, session: $("#askWhere").value}});
+    renderAnswers(r, box);
+  } catch (err) { box.innerHTML = `<p class="hint">${esc(err.message)}</p>`; }
+});
+
+function bars(detail) {
+  if (!detail) return "";
+  const parts = CH.map(([name, color, w]) => {
+    const v = (detail[name] || 0) * w;
+    return `<span title="${name} ${detail[name] ?? 0}" style="width:${(v*100).toFixed(1)}%;background:var(${color})"></span>`;
+  }).join("");
+  return `<div class="bars">${parts}</div>`;
+}
+function bubble(m, i, faded) {
+  return `<div class="bubble ${faded ? "faded" : ""} rise" style="animation-delay:${i*70}ms">
+    <div class="depth" style="${depthStyle(m.strength)}" title="${clarity(m.strength)}"></div>
+    <div><div>${esc(m.text)}</div>
+      <div class="meta">${KIND[m.kind]||m.kind}，${esc(m.source_name)}，${day(m.created_at)}</div></div>
+    <div class="scorebox">${bars(m.detail)}<div class="score">${m.score.toFixed(2)}</div></div>
+  </div>`;
+}
+function renderAnswers(r, box) {
+  const hit = r.items.filter(m => m.recalled), miss = r.items.filter(m => !m.recalled);
+  const legend = `<div class="legend">${CH.map(([n,c,w]) => `<span><i style="background:var(${c})"></i>${n} ×${w}</span>`).join("")}</div>`;
+  let html = hit.length
+    ? `<h3>她会想起这 ${hit.length} 条，回复时会带进去</h3>${legend}` + hit.map((m,i) => bubble(m,i,false)).join("")
+    : `<h3>她什么都没想起来</h3><p class="hint">分数都没过门槛 ${r.threshold}，这句话问过去她只会按当下的聊天回答。</p>`;
+  if (miss.length) html += `<h3 style="margin-top:22px">想到了但没说出口的</h3>
+    <p class="hint" style="margin:-4px 0 10px">分数低于 ${r.threshold}，或者已经凑够 ${r.k} 条了。</p>`
+    + (hit.length ? "" : legend) + miss.slice(0, 6).map((m,i) => bubble(m, i + hit.length, true)).join("");
+  box.innerHTML = html;
+}
+
+/* ---------- 标签页 ---------- */
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("section.pane").forEach(p => p.hidden = p.id !== "pane-" + b.dataset.tab);
+  ({people: loadPeople, time: loadTimeline, health: loadHealth, set: loadSwitches})[b.dataset.tab]?.();
+}));
+
+/* ---------- 记忆 ---------- */
+const F = {kind: "", page: 1};
+$("#kindChips").innerHTML = [["", "全部"], ...Object.entries(KIND)].map(([k, n]) =>
+  `<button class="chip" data-kind="${k}" aria-pressed="${k === ""}">${n}</button>`).join("");
+$("#kindChips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  F.kind = b.dataset.kind;
+  $("#kindChips").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b));
+  loadMems(true);
+});
+["#fSource", "#fStatus"].forEach(s => $(s).addEventListener("change", () => loadMems(true)));
+let qTimer; $("#fQuery").addEventListener("input", () => { clearTimeout(qTimer); qTimer = setTimeout(() => loadMems(true), 250); });
+$("#memMore").addEventListener("click", () => { F.page++; loadMems(false); });
+
+async function loadMems(reset) {
+  if (reset) F.page = 1;
+  const p = new URLSearchParams({kind: F.kind, status: $("#fStatus").value, source: $("#fSource").value,
+    q: $("#fQuery").value.trim(), page: F.page, per: 30});
+  const r = await api("/api/memories?" + p);
+  const list = $("#memList");
+  if (reset) list.innerHTML = "";
+  if (!r.total) {
+    list.innerHTML = $("#fQuery").value.trim()
+      ? `<div class="empty"><b>没找到</b>没有含「${esc($("#fQuery").value.trim())}」的记忆，换个词试试。</div>`
+      : `<div class="empty"><b>这里还空着</b>聊天攒满 12 条，或者停下 20 分钟，她会自己整理一次。</div>`;
+  }
+  list.insertAdjacentHTML("beforeend", r.items.map(memRow).join(""));
+  $("#memCount").textContent = r.total ? `共 ${r.total} 条` : "";
+  $("#memMore").hidden = F.page * r.per >= r.total;
+}
+function dots(m) {
+  const on = Math.round(m.importance * 5);
+  return `<div class="dots" role="group" aria-label="重要程度">${[1,2,3,4,5].map(i =>
+    `<button data-act="imp" data-v="${i/5}" class="${i <= on ? "on" : ""}" title="重要程度 ${i}/5" aria-label="重要程度设为 ${i}"></button>`).join("")}</div>`;
+}
+function memRow(m) {
+  const archived = m.status !== "active";
+  return `<div class="mem ${m.pinned ? "pinned" : ""}" data-id="${m.id}">
+    <div class="depth" style="${depthStyle(m.strength)}" title="${clarity(m.strength)}"></div>
+    <div class="body">
+      <div class="text" data-act="edit" title="点一下修改">${esc(m.text)}</div>
+      <div class="meta"><span class="kind ${m.kind}">${KIND[m.kind]||m.kind}</span>
+        <span>${esc(m.source_name)}</span><span>${day(m.created_at)} ${clock(m.created_at)}</span>
+        <span>${clarity(m.strength)}</span>${m.access_count ? `<span>被想起 ${m.access_count} 次</span>` : ""}</div>
+    </div>
+    <div class="acts">
+      ${archived ? `<button class="mini" data-act="restore">恢复</button>` : dots(m) +
+        `<button class="mini" data-act="pin">${m.pinned ? "取消钉住" : "钉住"}</button>`}
+      <button class="mini del" data-act="del">删除</button>
+    </div>
+  </div>`;
+}
+async function onMemClick(e) {
+  const el = e.target.closest(".mem [data-act]"); if (!el) return;
+  const row = el.closest(".mem"), id = row.dataset.id, act = el.dataset.act;
+  try {
+    if (act === "edit") return startEdit(row);
+    if (act === "del") {
+      if (!confirm("删掉这条？删掉后她就不记得了。")) return;
+      await api(`/api/memories/${id}`, {method: "DELETE"}); row.remove(); toast("已删除"); return loadOverview();
+    }
+    const body = act === "imp" ? {importance: +el.dataset.v}
+      : act === "pin" ? {pinned: !row.classList.contains("pinned")} : {status: "active"};
+    const m = await api(`/api/memories/${id}`, {method: "PATCH", body});
+    if (act === "restore") { row.remove(); toast("已恢复"); return; }
+    row.outerHTML = memRow(m);
+    toast(act === "pin" ? (m.pinned ? "已钉住，不会被慢慢忘掉" : "已取消钉住") : "重要程度已改");
+  } catch (err) { toast(err.message); }
+}
+$("#memList").addEventListener("click", onMemClick);
+function startEdit(row) {
+  const t = row.querySelector(".text"), old = t.textContent;
+  t.outerHTML = `<div class="edit"><textarea aria-label="修改记忆">${esc(old)}</textarea>
+    <div class="row"><button class="btn" data-e="save">保存</button><button class="btn quiet" data-e="cancel">取消</button></div></div>`;
+  const ta = row.querySelector("textarea"); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  row.querySelector(".edit").addEventListener("click", async e => {
+    const b = e.target.closest("[data-e]"); if (!b) return;
+    const body = b.dataset.e === "cancel" ? {} : {text: ta.value};
+    try { const m = await api(`/api/memories/${row.dataset.id}`, {method: "PATCH", body});
+      if (b.dataset.e === "cancel") { row.outerHTML = memRow(m); return; }
+      row.outerHTML = memRow(m); toast("已保存"); } catch (err) { toast(err.message); }
+  });
+}
+
+/* ---------- 人物 ---------- */
+let PEOPLE = null;
+async function loadPeople() {
+  if (!PEOPLE) PEOPLE = await api("/api/people");
+  const persons = PEOPLE.filter(p => p.type === "person"), things = PEOPLE.filter(p => p.type !== "person").slice(0, 40);
+  const li = p => `<li><button data-id="${p.id}"><span>${esc(p.name === "大肥鱼" ? "大肥鱼（她自己）" : p.name)}</span><small>${p.mention_count}</small></button></li>`;
+  $("#plist").innerHTML = persons.map(li).join("") + (things.length ? `<li class="sep">聊到过的事物</li>` + things.map(li).join("") : "");
+  const first = persons.find(p => p.name !== "大肥鱼") || persons[0];
+  if (first && !$("#pdetail").innerHTML) showPerson(first.id);
+}
+$("#plist").addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (b) showPerson(+b.dataset.id); });
+
+async function showPerson(id) {
+  document.querySelectorAll("#plist button").forEach(b => b.setAttribute("aria-current", +b.dataset.id === id));
+  const r = await api(`/api/people/${id}`);
+  const me = r.entity, seen = new Map();
+  for (const rel of r.relations) {
+    const out = rel.sid === me.id;
+    const other = out ? {id: rel.did, name: rel.dst, type: rel.dtype} : {id: rel.sid, name: rel.src, type: rel.stype};
+    if (other.id === me.id) continue;
+    const n = seen.get(other.id) || {...other, labels: []};
+    n.labels.push({text: rel.relation, out});
+    seen.set(other.id, n);
+  }
+  // 人排前面，事物在后
+  const nbs = [...seen.values()].sort((a, b) => (b.type === "person") - (a.type === "person")).slice(0, 12);
+  const W = 680, H = 420, cx = W/2, cy = H/2, RX = 250, RY = 160;
+  const short = s => [...s].length > 7 ? [...s].slice(0, 6).join("") + "…" : s;
+  const wid = s => Math.max(56, [...short(s)].length * 15 + 26);
+  const nodes = nbs.map((n, i) => {
+    const a = (i / Math.max(1, nbs.length)) * Math.PI * 2 - Math.PI / 2;
+    return {...n, x: cx + Math.cos(a) * RX, y: cy + Math.sin(a) * RY};
+  });
+  const meW = Math.max(96, [...me.name].length * 24 + 36);
+  const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(me.name)}和其他人的关系">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#7FB3C8"/></marker></defs>
+    ${nodes.map(n => {
+      const dx = n.x - cx, dy = n.y - cy, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+      const x1 = cx + ux * 46, y1 = cy + uy * 30, x2 = n.x - ux * (wid(n.name) / 2 + 4), y2 = n.y - uy * 20;
+      const out = n.labels.some(l => l.out), inn = n.labels.some(l => !l.out);
+      const label = [...new Set(n.labels.map(l => l.text))].slice(0, 2).join("、");
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#9CC7D6" stroke-width="2"
+          ${out ? 'marker-end="url(#arr)"' : ""} ${inn ? 'marker-start="url(#arr)"' : ""}/>
+        <text class="rel" x="${cx + dx * .62}" y="${cy + dy * .62 - 4}" text-anchor="middle">${esc(label)}</text>`;
+    }).join("")}
+    ${nodes.map(n => `<g class="nb ${n.type === "person" ? "person" : ""}" data-id="${n.id}" tabindex="0" role="button" aria-label="看${esc(n.name)}">
+      <title>${esc(n.name)}</title>
+      <rect x="${n.x - wid(n.name)/2}" y="${n.y - 17}" width="${wid(n.name)}" height="34" rx="17"/>
+      <text x="${n.x}" y="${n.y + 5}" text-anchor="middle" font-size="14">${esc(short(n.name))}</text></g>`).join("")}
+    <rect x="${cx - meW/2}" y="${cy - 26}" width="${meW}" height="52" rx="26" fill="#3B57E8"/>
+    <text class="who" x="${cx}" y="${cy + 8}" text-anchor="middle" style="fill:#fff">${esc(me.name)}</text>
+  </svg>`;
+  const facts = r.memories.filter(m => m.kind === "fact"), eps = r.memories.filter(m => m.kind !== "fact");
+  $("#pdetail").innerHTML = `<div class="pname">${esc(me.name)}</div>
+    <p class="hint" style="margin:0 0 16px">在聊天里出现过 ${me.mention_count} 次，和 ${nbs.length} 个人或事有关系。</p>
+    ${me.profile ? `<p class="profile">在她眼里：${esc(me.profile)}</p>` : ""}
+    ${me.name !== "大肥鱼" ? `<form class="merge" data-id="${me.id}"><label for="mergeInto">其实和这个是同一个：</label>
+      <input id="mergeInto" list="peopleNames" placeholder="名字"><button class="btn quiet">合并</button>
+      <datalist id="peopleNames">${(PEOPLE || []).filter(p => p.id !== me.id).map(p => `<option value="${esc(p.name)}">`).join("")}</datalist></form>` : ""}
+    ${nbs.length ? `<div class="ego">${svg}</div>` : ""}
+    <h3 class="check" style="font:400 21px/1.4 var(--display);margin:6px 0">她知道的事实</h3>
+    ${facts.length ? facts.map(memRow).join("") : `<p class="hint">还没有关于 ${esc(me.name)} 的长期事实。</p>`}
+    ${eps.length ? `<h3 style="font:400 21px/1.4 var(--display);margin:22px 0 6px">一起经历过的</h3>` + eps.map(memRow).join("") : ""}`;
+  $("#pdetail").querySelectorAll(".nb").forEach(g => {
+    const go = () => showPerson(+g.dataset.id);
+    g.addEventListener("click", go); g.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  });
+}
+$("#pdetail").addEventListener("click", onMemClick);
+$("#pdetail").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, into = f.querySelector("input").value.trim(); if (!into) return;
+  if (!confirm(`把这个人并进「${into}」？相关的记忆和关系都会挪过去。`)) return;
+  try { const r = await api(`/api/people/${f.dataset.id}/merge`, {method: "POST", body: {into}});
+    toast(`已并进 ${into}`); PEOPLE = null; await loadPeople(); showPerson(r.id); } catch (err) { toast(err.message); }
+});
+
+/* ---------- 时间线 ---------- */
+async function loadTimeline() {
+  const days = await api("/api/timeline?days=30");
+  const week = "日一二三四五六";
+  $("#timeline").innerHTML = days.length ? days.map(d => {
+    const dt = new Date(d.day + "T00:00:00");
+    const eps = d.items.filter(m => m.kind === "episode").length;
+    return `<div class="day"><h4>${dt.getMonth()+1}月${dt.getDate()}日<small>星期${week[dt.getDay()]}，${eps} 段经历，${d.items.length - eps} 条事实</small></h4>
+      <ul class="tl">${d.items.sort((a,b) => a.created_at - b.created_at).map(m =>
+        `<li class="${m.kind}"><time>${clock(m.created_at)}</time>${esc(m.text)} <span class="hint" style="font-size:13px">${esc(m.source_name)}</span></li>`).join("")}</ul></div>`;
+  }).join("") : `<div class="empty"><b>最近 30 天没有新记忆</b>群里和私聊里有人说话后，这里会一天天长出来。</div>`;
+}
+
+/* ---------- 体检 ---------- */
+async function loadHealth() {
+  const h = await api("/api/health");
+  const waiting = h.pending.filter(p => p.turns >= 10);
+  const pair = (p, why) => `<div class="pair">${why ? `<div class="why">${esc(why)}</div>` : ""}
+    ${[["a","b"],["b","a"]].map(([k, o]) => `<div class="one"><span>${esc(p[k].text)}<br><small class="hint">${KIND[p[k].kind]}，${esc(p[k].source_name)}，${day(p[k].created_at)}</small></span>
+      <button class="btn quiet" data-keep="${p[k].id}" data-drop="${p[o].id}">留这条</button></div>`).join("")}</div>`;
+  const stats = {};
+  h.stats.forEach(s => (stats[s.day] ??= {})[s.key] = s.value);
+  const keyName = {"新增记忆": "新记下", "合并记忆": "合并", "更正记忆": "被更正", "整理窗口": "整理次数", "想起记忆": "想起",
+    "被纠正": "被说记错", "调用:提炼": "调模型", "token:输入": "输入 token", "token:缓存": "缓存命中", "token:输出": "输出 token"};
+  const keys = Object.keys(keyName).filter(k => Object.values(stats).some(v => v[k]));
+  const ev = await api("/api/eval");
+  $("#health").innerHTML = `
+    <div class="check"><h3>还没整理的聊天</h3>
+      <p>机器人在跑时，每攒满 12 条或停下 20 分钟会自动整理。下面是还排在后面的条数。</p>
+      <div class="waiting">${waiting.map(p => `<div><b>${p.waiting}</b><span>${esc(p.name)}，共 ${p.turns} 条</span></div>`).join("") || `<p class="ok">都整理完了。</p>`}</div></div>
+    <div class="check"><h3>可能记重了</h3>
+      ${h.duplicates.length ? `<p>这 ${h.duplicates.length} 组说的几乎是同一件事。留下更准的那条，另一条会标成被更正。</p>` + h.duplicates.map(p => pair(p, `相似度 ${p.sim}`)).join("")
+        : `<p class="ok">没有重复的记忆。</p>`}</div>
+    <div class="check"><h3>前后说法矛盾</h3>
+      ${h.conflicts.length ? `<p>同一个人身上出现了相反的说法。留下现在为准的那条。</p>` + h.conflicts.map(p => pair(p, p.reason)).join("")
+        : `<p class="ok">没有发现矛盾。</p>`}</div>
+    <div class="check"><h3>日常维护</h3>
+      <p>每天自动做一次：不常想起的慢慢淡化，太淡的归档，归档满 180 天的删掉，钉住的不动。
+        上次维护：${h.last_maintenance || "还没做过"}。没人挂念的人物记录有 ${h.orphans} 个，又淡又没被想起过的事实有 ${h.zombies} 条。</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn quiet" id="doMaintain">现在维护一次</button>
+        ${h.orphans ? `<button class="btn quiet" id="doOrphans">清掉 ${h.orphans} 个空人物</button>` : ""}
+      </div></div>
+    <div class="check"><h3>她想得准不准</h3>
+      <p>用 ${ev.cases || 30} 句换了说法的问话考她，看该想起的那条排第几。${ev.at ? `上次考是 ${day(ev.at)} ${clock(ev.at)}。` : "还没考过。"}</p>
+      ${ev.cases ? `<div class="evalnums"><div><b>${Math.round(ev["recall@1"]*100)}%</b><span>第一条就对</span></div>
+        <div><b>${Math.round(ev["recall@3"]*100)}%</b><span>前三条里有</span></div>
+        <div><b>${ev.mrr.toFixed(2)}</b><span>平均排名得分</span></div><div><b>${Math.round(ev.p50_ms)}</b><span>毫秒想一次</span></div></div>
+        ${ev.misses?.length ? `<details><summary>没第一个想到的 ${ev.misses.length} 句</summary>${ev.misses.map(m => `<div class="pair"><div class="why">问：${esc(m.query)}（${m.rank ? `排第 ${m.rank}` : "前三都没有"}）</div>
+          <div class="one"><span>该想起：${esc(m.expect)}<br><small class="hint">实际第一条：${esc(m.got || "无")}</small></span></div></div>`).join("")}</details>` : ""}` : ""}
+      <button class="btn quiet" id="doEval" style="margin-top:12px">再考一次</button></div>
+    ${Object.keys(stats).length ? `<div class="check"><h3>最近一周</h3><table class="stats"><tr><th>日期</th>${keys.map(k => `<th>${keyName[k]}</th>`).join("")}</tr>
+      ${Object.entries(stats).map(([d, v]) => `<tr><td>${d.slice(5).replace("-", "月")}日</td>${keys.map(k => `<td>${v[k] ? Math.round(v[k]) : "—"}</td>`).join("")}</tr>`).join("")}</table></div>` : ""}`;
+}
+$("#health").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-keep], #doMaintain, #doEval, #doOrphans"); if (!b) return;
+  b.disabled = true;
+  try {
+    if (b.dataset.keep) { await api("/api/health/merge", {method: "POST", body: {keep: +b.dataset.keep, drop: +b.dataset.drop}}); toast("已留下这条"); }
+    else if (b.id === "doMaintain") { const r = await api("/api/health/maintain", {method: "POST"});
+      toast("维护完成：" + (Object.entries(r.done || {}).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join("，") || "没有要动的")); }
+    else if (b.id === "doEval") { b.textContent = "考试中…"; await api("/api/eval", {method: "POST"}); toast("考完了"); }
+    else if (b.id === "doOrphans") { const r = await api("/api/health/orphans", {method: "POST"}); toast(`清掉了 ${r.removed} 个`); PEOPLE = null; }
+    loadHealth(); loadOverview();
+  } catch (err) { toast(err.message); b.disabled = false; }
+});
+
+/* ---------- 开关 ---------- */
+async function loadSwitches() {
+  const r = await api("/api/settings");
+  const master = r.switches[0].on;
+  $("#switches").innerHTML = r.switches.map((s, i) => `<label class="sw ${i && !master ? "off" : ""}"><b>${esc(s.label)}</b>
+      <input type="checkbox" data-key="${s.key}" ${s.on ? "checked" : ""}><small>${esc(s.desc)}</small></label>`).join("")
+    + r.numbers.map(n => `<label class="sw"><b>${esc(n.label)}</b>
+      <input type="number" data-key="${n.key}" min="${n.min}" max="${n.max}" step="${n.step}" value="${n.value}">
+      <small>${n.step === 1 ? "填 0 就是这里不带记忆" : "越高越挑剔，想起得越少"}</small></label>`).join("");
+}
+$("#switches").addEventListener("change", async e => {
+  const el = e.target.closest("input[data-key]"); if (!el) return;
+  const val = el.type === "checkbox" ? el.checked : +el.value;
+  try { await api("/api/settings", {method: "PATCH", body: {[el.dataset.key]: val}}); toast("已保存"); loadSwitches(); }
+  catch (err) { toast(err.message); }
+});
+
+/* 示例问题：从她最常聊到的人里挑 */
+async function loadTry() {
+  if (!PEOPLE) PEOPLE = await api("/api/people");
+  const names = PEOPLE.filter(p => p.type === "person" && p.name !== "大肥鱼").slice(0, 3).map(p => p.name);
+  const qs = [...names.map(n => `${n}是谁`), "上次聊了什么好玩的", "她会发语音吗"];
+  $("#try").innerHTML = qs.map(q => `<button type="button">${esc(q)}</button>`).join("");
+}
+$("#try").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  $("#askText").value = b.textContent; $("#ask").requestSubmit();
+});
+
+loadOverview().then(() => {
+  loadMems(true); loadTry();
+  // 链接可以直接带问题或标签页：?q=小火是谁&where=群ID  #people
+  const params = new URLSearchParams(location.search);
+  if (params.get("where")) $("#askWhere").value = params.get("where");
+  if (params.get("q")) { $("#askText").value = params.get("q"); $("#ask").requestSubmit(); }
+  const tab = location.hash.slice(1);
+  if (tab) document.querySelector(`nav.tabs button[data-tab="${tab}"]`)?.click();
+}).catch(err => {
+  $("#tally").textContent = "连不上记忆库：" + err.message + "。确认 dashboard.py 正在运行。";
+});
+</script>
+</body>
+</html>

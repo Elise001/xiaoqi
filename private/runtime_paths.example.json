@@ -1,0 +1,8 @@
+{
+  "voice_profile": "<音色档案目录，例如 private/voices/ruanruan>",
+  "asr_python": "<语音环境 Python>",
+  "asr_model": "<faster-whisper-small 模型目录>",
+  "voice_output_device": "",
+  "voice_input_private": false,
+  "voice_input_group": false
+}

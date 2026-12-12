@@ -1,0 +1,20 @@
+{
+  "enabled": true,
+  "private_min_score": 0.4,
+  "group_min_score": 0.55,
+  "weights": {
+    "semantic": 0.45,
+    "keyword": 0.25,
+    "graph": 0.08,
+    "importance": 0.12,
+    "recency": 0.1
+  },
+  "recency_half_life_days": 14.0,
+  "private_recall_k": 2,
+  "group_recall_k": 1,
+  "decay_rate": 0.01,
+  "archive_below": 0.3,
+  "archive_days": 30,
+  "fact_max": 3000,
+  "lesson_max": 500
+}

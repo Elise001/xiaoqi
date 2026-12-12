@@ -1,0 +1,6 @@
+{
+  "db_account": "请填写微信数据库账号标识",
+  "approved_account_wxid": "请填写机器人账号wxid",
+  "owner_wxid": "请填写本人的微信 wxid",
+  "chat_model": "deepseek-flash"
+}

@@ -1,0 +1,7 @@
+{
+  "wechat_enabled": false,
+  "project": ".",
+  "controller_python": "",
+  "studio": "xiaoqi_singing/xiaoqi_songstudio",
+  "reference": "private/reference.wav"
+}
